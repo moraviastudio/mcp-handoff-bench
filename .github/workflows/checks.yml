@@ -1,0 +1,30 @@
+name: Checks
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  benchmark:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    strategy:
+      matrix:
+        python: ['3.11', '3.13']
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+      - name: Test scorer and live MCP process
+        run: python -m unittest -v
+      - name: Verify controls and demo
+        run: |
+          python bench.py demo
+          python bench.py export > cases.jsonl
+          test "$(wc -l < cases.jsonl)" -eq 8
+          status=0
+          python bench.py score partial.json || status=$?
+          test "$status" -eq 1
+          python render.py
+          git diff --exit-code -- demo.svg
