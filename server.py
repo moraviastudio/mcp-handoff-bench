@@ -44,7 +44,7 @@ class Session:
             self.started = True
             return {"result": dict(protocolVersion=version if version in VERSIONS else VERSIONS[0],
                                    capabilities={"tools": {}},
-                                   serverInfo=dict(name="handoff-bench", version="0.2.0"))}
+                                   serverInfo=dict(name="handoff-bench", version="1.0.0"))}
         if not self.ready:
             return error(-32002, "Initialize first")
         if method == "tools/list":

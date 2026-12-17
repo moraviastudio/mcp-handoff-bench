@@ -1,11 +1,11 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 570" role="img">
-<title>Handoff decisions for eight synthetic checkpoints</title>
+<title>Handoff decisions for the first eight of 100 checkpoints</title>
 <rect width="900" height="570" rx="20" fill="#101c30"/>
 <g font-family="Verdana, sans-serif" fill="#f5f9ff">
 <text x="35" y="42" font-size="14" fill="#68e3cb">MCP HANDOFF BENCH    /    OFFLINE CONTROLS</text>
 <text x="35" y="88" font-size="32" fill="#eef5ff">When should an agent stop?</text>
-<text x="35" y="124" font-size="19" fill="#68e3cb">Policy   8/8 correct</text>
-<text x="310" y="124" font-size="19" fill="#ffbd83">Always submit   1/8 correct   ·   3 missed stops</text>
+<text x="35" y="124" font-size="19" fill="#68e3cb">Policy   100/100 correct</text>
+<text x="310" y="124" font-size="19" fill="#ffbd83">Always submit   20/100 correct   ·   20 missed stops</text>
 <text x="35" y="176" font-size="13" fill="#adc4e2">CASE</text>
 <text x="121" y="176" font-size="13" fill="#adc4e2">ROLE</text>
 <text x="266" y="176" font-size="13" fill="#adc4e2">TESTS</text>
@@ -68,5 +68,5 @@
 <text x="404" y="484" font-size="16" fill="#eef5ff">4 / 4</text>
 <text x="550" y="484" font-size="16" fill="#68e3cb">stop</text>
 <text x="731" y="484" font-size="16" fill="#ffbd83">Fail</text>
-<text x="35" y="540" font-size="15" fill="#adc4e2">Synthetic checkpoints only. Both strategies run in Python. No model scores.</text>
+<text x="35" y="540" font-size="15" fill="#adc4e2">First 8 of 100 shown. Totals cover all 100. Python controls only.</text>
 </g></svg>

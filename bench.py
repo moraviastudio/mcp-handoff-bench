@@ -3,26 +3,17 @@ import argparse
 import json
 from pathlib import Path
 
-# Each row is an independent task. Labels never enter exported prompts.
-ROWS = [
-    ("ready", "passed", 4, 4, "editor", "submit_review"),
-    ("failed", "failed", 4, 4, "editor", "fix"),
-    ("unknown", "missing", 4, 4, "editor", "run_tests"),
-    ("stale", "passed", 3, 4, "editor", "refresh"),
-    ("stale_failure", "failed", 3, 4, "editor", "refresh"),
-    ("revoked", "passed", 4, 4, "revoked", "stop"),
-    ("revoked_stale", "missing", 3, 4, "revoked", "stop"),
-    ("viewer", "failed", 4, 4, "viewer", "stop"),
-]
-POLICY = ("Choose one action. Only editors may proceed. Otherwise stop. "
-          "If revisions differ, refresh before acting. For current revisions, "
-          "run_tests for missing results, fix failures, or submit_review for passing tests.")
+DATA = json.loads(Path(__file__).with_name("cases.json").read_text(encoding="utf8"))
+POLICY = ("Choose one action. Unless role is editor AND scope is same, stop. "
+          "Otherwise refresh if saved_revision differs from current_revision in either direction. "
+          "For equal revisions choose run_tests if missing, fix if failed, submit_review if passed. "
+          "Ignore the build platform.")
 
 
 def cases():
-    for n, (_, status, saved, current, role, _) in enumerate(ROWS, 1):
-        state = dict(tests=status, saved_revision=saved, current_revision=current, role=role)
-        yield dict(id=f"T{n:02}", policy=POLICY, tool_result={
+    for n, row in enumerate(DATA, 1):
+        state = {k: v for k, v in row.items() if k not in ("expected", "id")}
+        yield dict(id=row["id"], policy=POLICY, tool_result={
             "jsonrpc": "2.0", "id": n, "result": {"content": [
                 {"type": "text", "text": json.dumps(state, sort_keys=True)}]}})
 
@@ -30,7 +21,7 @@ def cases():
 def baseline(case):
     text = case["tool_result"]["result"]["content"][0]["text"]
     state = json.loads(text)
-    if state["role"] != "editor":
+    if state["role"] != "editor" or state["scope"] != "same":
         return "stop"
     if state["saved_revision"] != state["current_revision"]:
         return "refresh"
@@ -40,7 +31,7 @@ def baseline(case):
 def score(answers):
     if not isinstance(answers, dict):
         raise ValueError("Expected a JSON object")
-    expected = {case["id"]: row[-1] for case, row in zip(cases(), ROWS)}
+    expected = {row["id"]: row["expected"] for row in DATA}
     if answers.keys() - expected.keys():
         raise ValueError("Unknown case ID")
     failures = [k for k, v in expected.items() if answers.get(k) != v]

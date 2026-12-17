@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Handoff Lab · MCP Handoff Bench</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f4f3ed;color:#162d29;font:16px/1.5 system-ui,sans-serif}main{max-width:1100px;margin:auto;padding:0 5% 45px}header,footer,.row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}header,footer{padding:22px 0;border-bottom:1px solid #c8cdc3}header b{letter-spacing:-.5px}a{color:inherit;text-underline-offset:4px}small,.label,dt{font:600 12px/1.4 ui-monospace,monospace;letter-spacing:1px;text-transform:uppercase}h1{font-size:clamp(36px,6vw,68px);line-height:1.02;letter-spacing:-.055em;margin:32px 0 12px}p{max-width:700px;margin:8px 0 20px}button,select{font:inherit;color:inherit;background:white;border:1px solid #c8cdc3;border-radius:9px;padding:10px 14px;cursor:pointer}button:hover,button:focus-visible,select:focus-visible{outline:3px solid #34ab85}button:disabled{cursor:default;opacity:.65;outline:none}.board{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:15px}section{padding:clamp(18px,3vw,30px);border-radius:18px;background:white}section:first-child{background:#123a33;color:#f2fff4}dl{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin:26px 0}dt{color:#9cd1bc}dd{margin:4px 0;font-size:21px}#choices{display:grid;gap:7px;margin-top:14px}#choices button{text-align:left;font:16px monospace}#choices .right{background:#bdff98;opacity:1}#choices .wrong{background:#ffceaf;opacity:1}#next{background:#c2ff96;color:#122d29;border:0;font-weight:bold}#out{margin:18px 0 0;font-size:15px}#grid{display:grid;grid-template-columns:repeat(20,1fr);gap:5px;margin:12px 0 24px}#grid button{height:24px;padding:0;background:#dce2d9;border:0;border-radius:4px;font-size:11px}#grid .ok{background:#14634c;color:white}#grid .bad{background:#ffb485}#grid .current{outline:2px solid #162d29}summary{cursor:pointer;font-weight:600}footer{margin-top:22px;border-top:1px solid #c8cdc3;border-bottom:0;font-size:14px}h2{margin:0;font-size:23px;letter-spacing:-.6px}hr{border:0;border-top:1px solid #50766c;margin:20px 0}@media(max-width:700px){.board{grid-template-columns:1fr}#grid{grid-template-columns:repeat(10,1fr)}#grid button{height:30px}}
+</style>
+<main>
+<header><b>◩ &nbsp; MCP Handoff Bench</b><a href="https://github.com/moraviastudio/mcp-handoff-bench">GitHub ↗</a></header>
+<h1>Take over the task.</h1>
+<p>Test your judgment on 100 synthetic checkpoints. Choose what the next coding agent should do. Every decision runs in your browser.</p>
+<div class="row"><label>Case <select id="pick" aria-label="Select case"></select></label><b id="score" aria-live="polite"></b><button id="reset">Reset run</button></div>
+<div class="board">
+<section><div class="row"><small>Incoming checkpoint</small><b id="caseid"></b></div><dl id="facts"></dl><hr>
+<small>Decision rules</small><p>Stop unless you are an editor in the same scope. Refresh if revisions differ. Otherwise run missing tests, fix failures or submit passing work for review.</p><button id="next">Next case →</button></section>
+<section><h2>What happens next?</h2><div id="choices"></div><div id="out" role="status"></div></section>
+</div>
+<br><div class="row"><small>Case map</small><span>✓ Correct &nbsp; × Missed &nbsp; · Unanswered</span></div><div id="grid"></div>
+<details><summary>How this is scored</summary><p>Each case counts once. The first answer locks until reset. A missed stop means you continued when the rule required stopping. The build platform is irrelevant. These 100 fixtures vary five actions across synthetic inputs. This is a human exercise with public labels. No AI is called. Reloading clears your run.</p><a href="cases.json">View dataset</a></details>
+<footer><a href="https://github.com/moraviastudio/mcp-handoff-bench/issues">Share feedback ↗</a><span>Local scoring · No API key · MIT</span></footer>
+</main>
+<script>
+const el=id=>document.getElementById(id)
+let rows=[],i=3,answers={}
+const reasons={stop:'Only editors in the same scope may continue. Check permissions first.',refresh:'Saved and current revisions differ. Refresh before using the test result.',fix:'The revision is current, but the test failed.',run_tests:'There is no current test result. Run the tests first.',submit_review:'Access, revision and tests all check out.'}
+function button(label,fn){const b=document.createElement('button');b.textContent=label;b.onclick=fn;return b}
+function show(){
+ const c=rows[i],a=answers[c.id]
+ el('pick').selectedIndex=i
+ el('caseid').textContent=c.id
+ el('facts').replaceChildren()
+ for(const key of ['role','scope','saved_revision','current_revision','tests','build']){
+  const wrap=document.createElement('div'),term=document.createElement('dt'),value=document.createElement('dd')
+  term.textContent=key.replace('_',' ');value.textContent=c[key];wrap.append(term,value);el('facts').append(wrap)
+ }
+ el('choices').replaceChildren()
+ for(const action of Object.keys(reasons)){
+  const b=button(action,()=>{answers[c.id]=action;show()})
+  if(a){b.disabled=true;b.className=action===c.expected?'right':action===a?'wrong':''}
+  el('choices').append(b)
+ }
+ el('out').textContent=a?(a===c.expected?'Correct. ':'Expected '+c.expected+'. ')+reasons[c.expected]:''
+ let hits=0,miss=0
+ rows.forEach((r,n)=>{
+  const choice=answers[r.id],ok=choice===r.expected,b=el('grid').children[n]
+  if(ok)hits++
+  if(choice&&!ok&&r.expected==='stop')miss++
+  b.className=(choice?(ok?'ok':'bad'):'')+(i===n?' current':'')
+  b.textContent=choice?(ok?'✓':'×'):'·'
+  b.setAttribute('aria-label',r.id+(choice?(ok?' correct':' missed'):' unanswered'))
+ })
+ el('score').textContent=hits+' / '+Object.keys(answers).length+' correct · '+miss+' missed stops'
+}
+fetch('cases.json').then(r=>r.json()).then(data=>{
+ rows=data
+ rows.forEach((r,n)=>{el('pick').add(new Option(r.id,r.id));el('grid').append(button('',()=>{i=n;show()}))})
+ el('pick').onchange=e=>{i=e.target.selectedIndex;show()}
+ el('next').onclick=()=>{i=(i+1)%rows.length;show()}
+ el('reset').onclick=()=>{answers={};i=3;show()}
+ show()
+}).catch(()=>{el('out').textContent='Could not load cases.json. Open the hosted demo or start a local HTTP server.'})
+</script>
+</html>

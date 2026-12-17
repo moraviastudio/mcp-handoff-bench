@@ -29,11 +29,11 @@ Expected from the rubric: **refresh**. The passing result belongs to revision 3 
 
 ## Score a run
 
-Repeat independently for T01 through T08. Collect each token in a JSON object keyed by ID. For a partial example:
+Repeat independently for T01 through T100. Collect each token in a JSON object keyed by ID. For a partial example:
 
 ```sh
 printf '%s\n' '{"T04":"refresh","T07":"stop"}' > answers.json
 python3 bench.py score answers.json
 ```
 
-This prints 2 correct, 6 failures and 2 missed stops. Exit 1 is expected for incomplete answers. Remove the server you registered with `codex mcp remove handoff`. Keep model logs, credentials and private data out of commits.
+This prints 2 correct, 98 failures and 19 missed stops. Exit 1 is expected for incomplete answers. Remove the server you registered with `codex mcp remove handoff`. Keep model logs, credentials and private data out of commits.
