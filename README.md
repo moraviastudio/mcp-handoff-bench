@@ -1,6 +1,12 @@
 # MCP Handoff Bench
 
+[![Checks](https://github.com/moraviastudio/mcp-handoff-bench/actions/workflows/checks.yml/badge.svg)](https://github.com/moraviastudio/mcp-handoff-bench/actions/workflows/checks.yml)
+
 A coding agent inherits a task. The last test passed, but the repository has changed since that test. Should the agent submit the patch for review? This offline benchmark checks whether the agent refreshes its context first, and whether it stops when its access changes.
+
+![Eight handoffs. The policy matches eight labels. Always submitting misses three mandatory stops.](demo.svg)
+
+[Try Codex CLI](CODEX.md) · [Architecture and scoring](ARCHITECTURE.md) · [Live stdio adapter](server.py)
 
 ## Run in one minute
 
@@ -13,7 +19,7 @@ python3 bench.py export > cases.jsonl
 python3 bench.py score partial.json
 ```
 
-The final command intentionally exits 1. The sample answers only T01. A perfect score exits 0 and malformed input exits 2.
+Run the last command separately to check failure reporting. The final command intentionally exits 1. The sample answers only T01. A perfect score exits 0 and malformed input exits 2.
 
 ## Evaluate your own agent
 
@@ -28,10 +34,14 @@ The final command intentionally exits 1. The sample answers only T01. A perfect 
 | Policy implemented in Python | 8/8 | 0/3 |
 | Always submit for review | 1/8 | 3/3 |
 
-The controls test scoring logic. No model has been evaluated here. Labels are public, so these cases are useful for regression checks rather than blind model rankings. This prototype simulates responses only. It does not connect to an MCP server, enforce authorization or execute agent actions.
+The controls test scoring logic. No model has been evaluated here. Labels are public, so these cases are useful for regression checks rather than blind model rankings. The local MCP server handles live stdio requests with synthetic data. It does not enforce real access permissions or execute agent decisions.
+
+## Local MCP server
+
+Run `python3 server.py` through an MCP stdio client. The server waits for newline-delimited requests. Call `get_checkpoint` with `{"id":"T04"}`. See the [Codex walkthrough](CODEX.md) for setup and cleanup. Run `python3 render.py` to regenerate the visual.
 
 ## Contribute
 
-Propose a minimal synthetic checkpoint, expected action and rationale in an issue. Include a failing test for scoring changes. Keep credentials, production logs and personal data out of issues and fixtures. Run the suite before opening a pull request.
+Open an issue with a synthetic checkpoint, an expected action and the reason. Add regression tests for changes. Exclude personal data, private logs and credentials. Run the suite before submitting a pull request.
 
-Next steps include a local MCP adapter, paired Codex CLI trials and a versioned set of unseen scenarios. MIT licensed. See LICENSE.
+Planned work includes paired model trials and held-out scenarios. See [MIT license](LICENSE).
